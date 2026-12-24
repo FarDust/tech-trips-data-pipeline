@@ -40,10 +40,7 @@ class InputFileStorage(AbstractStorage[InputDataFile], InputStorage):
             .replace(DEFAULT_PROTOCOL, self.protocol)
         )
 
-        new_trips_dataset = ParquetDataset(
-            file_uri,
-            use_legacy_dataset=False,
-        )
+        new_trips_dataset = ParquetDataset(file_uri)
 
         def iter_chunks() -> Generator[DataFrame, None, None]:
             for fragment in new_trips_dataset.fragments:

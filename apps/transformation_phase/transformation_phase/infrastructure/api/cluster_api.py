@@ -2,7 +2,7 @@ from random import random
 from typing import Dict, Tuple
 
 from numpy import concatenate, ones, radians, unique
-from pandas import DataFrame, concat, to_datetime
+from pandas import DataFrame, Timedelta, Timestamp, concat, to_datetime
 from sklearn.mixture import BayesianGaussianMixture
 from sklearn.preprocessing import OneHotEncoder
 from transformation_phase.constants.columns import Columns
@@ -86,8 +86,8 @@ class ClusterClassificationAPI(ClusteringAPI):
                     classified_trips = classification_df.copy()
                     classified_trips[Columns.CLUSTER] = 0
                 data_batch[Columns.DATETIME] = (
-                    data_batch[Columns.DATETIME].view("int64") / 1e9
-                )
+                    data_batch[Columns.DATETIME] - Timestamp(0)
+                ) / Timedelta(seconds=1)
 
                 result_data = self.__merge_data(
                     data_batch, classified_trips, clean_df
@@ -143,10 +143,9 @@ class ClusterClassificationAPI(ClusteringAPI):
         # Get hour of the day
         clean_df[Columns.HOUR] = clean_df[Columns.DATETIME].dt.hour
 
-        clean_df.drop(
+        clean_df = clean_df.drop(
             [Columns.ORIGIN_COORD, Columns.DESTINATION_COORD, Columns.DATETIME],
             axis=1,
-            inplace=True,
         )
 
         classification_df = clean_df.copy()
@@ -230,9 +229,9 @@ class ClusterClassificationAPI(ClusteringAPI):
         )
 
         enc = OneHotEncoder()
-        enc.fit(original_data[Columns.DATASOURCE].values.reshape(-1, 1))
+        enc.fit(original_data[Columns.DATASOURCE].to_numpy().reshape(-1, 1))
         encoded_categories = enc.transform(
-            original_data[Columns.DATASOURCE].values.reshape(-1, 1)
+            original_data[Columns.DATASOURCE].to_numpy().reshape(-1, 1)
         ).toarray()
 
         source = (
@@ -247,9 +246,8 @@ class ClusterClassificationAPI(ClusteringAPI):
         )
 
         for datasource in range(enc.categories_[0].shape[0]):
-            source.rename(
+            source = source.rename(
                 columns={datasource: enc.categories_[0][datasource]},
-                inplace=True,
             )
             source[enc.categories_[0][datasource]] = source[
                 enc.categories_[0][datasource]
@@ -260,6 +258,6 @@ class ClusterClassificationAPI(ClusteringAPI):
             final_data[Columns.DATETIME], unit="s"
         )
         final_data = final_data.reset_index()
-        final_data.drop(Columns.CLUSTER, axis=1, inplace=True)
+        final_data = final_data.drop(Columns.CLUSTER, axis=1)
 
         return final_data

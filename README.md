@@ -1,9 +1,10 @@
 # Ejemplo Pipeline de Ingesta de Datos
 
-Para ejecutar este proyecto es necesario tener instalado al menos Python 3.9 y Poetry
+Para ejecutar este proyecto es necesario tener instalado Python 3.12 o superior y uv
 
-- Instalar Poetry: https://python-poetry.org/docs/#installation
-- Instalar dependencias: poetry install
+- Instalar uv: https://docs.astral.sh/uv/getting-started/installation/
+- Instalar dependencias: `uv sync`
+- Ejecutar las pruebas: `uv run pytest`
 
 ## Estructura del proyecto
 
@@ -11,7 +12,7 @@ Para ejecutar este proyecto es necesario tener instalado al menos Python 3.9 y P
 - `exploration`: Contiene los notebooks de exploración de datos
 - `apps`: Contiene el código necesario para ejecutar la aplicación
 
-La forma sencilla de ejecutar la aplicación es mediante el comando `poetry run python apps/<application>`
+La forma sencilla de ejecutar la aplicación es mediante el comando `uv run python apps/<application>`
 
 ## Aplicaciones
 
@@ -21,8 +22,8 @@ La forma sencilla de ejecutar la aplicación es mediante el comando `poetry run 
 
 ## Ejecución de la aplicación
 
-- `landing_phase`: `poetry run python apps/landing_phase`
-- `transformation_phase`: `poetry run python apps/transformation_phase`
-- `mean_trips`: `poetry run python apps/mean_trips/main.py`
+- `landing_phase`: `uv run python apps/landing_phase`
+- `transformation_phase`: `uv run python apps/transformation_phase`
+- `mean_trips`: `uv run python apps/mean_trips/main.py`
 
 Las aplicaciones deben ser ejecutadas en el orden indicado para que el resultado sea el esperado (landing_phase -> transformation_phase -> mean_trips) esto es dado que la responsabilidad de crear las tablas necesarias para la aplicación `mean_trips` es de la aplicación `transformation_phase` y no de la aplicación `landing_phase`.
