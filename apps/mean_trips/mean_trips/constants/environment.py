@@ -3,9 +3,5 @@ from pathlib import Path
 
 DB_CONNECTION_URL = environ.get(
     "DB_CONNECTION_URL",
-    (Path(__file__) / "../../../../data/processed.db")
-    .resolve()
-    .absolute()
-    .as_uri()
-    .replace("file://", "sqlite://"),
+    f"sqlite:///{(Path(__file__).resolve().parents[4] / 'data/processed.db').as_posix()}",
 )

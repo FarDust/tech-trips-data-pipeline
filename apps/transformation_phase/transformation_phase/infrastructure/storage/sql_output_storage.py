@@ -25,7 +25,7 @@ class SQLTripsOutputStorage(AbstractStorage[OutputDataFile], OutputStorage):
         self.engine = engine
         self.table = table
         if not inspect(self.engine).has_table(self.table):
-            metadata = MetaData(engine)
+            metadata = MetaData()
             Table(
                 self.table,
                 metadata,
@@ -39,7 +39,7 @@ class SQLTripsOutputStorage(AbstractStorage[OutputDataFile], OutputStorage):
                 Column(Columns.DATETIME, DateTime),
             )
 
-            metadata.create_all()
+            metadata.create_all(engine)
 
     def create(self, entity: OutputDataFile) -> OutputDataFile:
 
